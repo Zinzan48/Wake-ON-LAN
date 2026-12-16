@@ -18,11 +18,16 @@ jobs:
   release-windows:
     name: Build & Publish Windows Release (.zip)
     runs-on: windows-latest
-    shell: pwsh
+    defaults:
+      run:
+        shell: pwsh
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # 手動補發舊版時，要建置 tag 指向的 commit，而不是觸發時所在分支的 HEAD
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Resolve tag and verify Cargo.toml version
         id: meta
